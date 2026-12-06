@@ -3,6 +3,8 @@
 Stock tracking and reordering for fast-food kitchens. It shows what's running low, what's being wasted and what
 the kitchen has made, and it takes live input from AI cameras at the counter and in the kitchen through an API.
 
+**Live demo: https://stocktrack-orcin.vercel.app**
+
 > v0.3: full-stack, with a Postgres database and a camera API. It runs on demo data, and the cameras are simulated
 > (`npm run simulate`) until the real AI models are ready.
 

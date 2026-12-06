@@ -8,12 +8,13 @@ Create a repository and push this folder to it. `.env.local` and `.data/` are ig
 get pushed.
 
 ## 2. Create a Postgres database
-Any hosted Postgres works. Neon is a good free option:
-1. Sign up at neon.tech and create a project.
-2. Copy the **pooled** connection string. It looks like
-   `postgres://user:password@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require`.
+Easiest: do it inside Vercel after step 3. In the project's **Storage** tab choose **Create Database → Neon**
+(Serverless Postgres, not *Blob*, which is file storage), pick the Free plan, and connect it to the project with
+**Production** ticked. That adds `DATABASE_URL` automatically, so skip pasting it in step 3.
 
-(Supabase works too: use its "Transaction pooler" connection string.)
+Or use any hosted Postgres yourself: e.g. sign up at neon.tech and copy the **pooled** connection string
+(`postgres://user:password@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require`), or Supabase's
+"Transaction pooler" string. The app also finds it under `POSTGRES_URL` or a prefixed name like `STORAGE_URL`.
 
 You don't need to create any tables. The app runs its migrations on first start.
 
@@ -36,7 +37,10 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
 3. Click **Deploy**.
 
 ## 4. Check it
-- Open `https://<your-app>.vercel.app/api/health`. It should say `{"ok":true,"driver":"postgres"}`.
+- Open `https://<your-app>.vercel.app/api/health`. It should say `{"ok":true,"driver":"postgres",...}`. If not,
+  it says what's wrong and lists the database variable names it can see. Env vars only apply to deployments made
+  after you add them, so redeploy after any change.
+- When pasting secrets into Vercel, paste only the value (the part after `=`), with no quotes or spaces.
 - Open the app. The first visit seeds the demo kitchen.
 - Feed it live camera data from your machine:
   ```bash

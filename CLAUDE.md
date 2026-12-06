@@ -5,6 +5,17 @@
 Stock tracking and reordering for a fast-food kitchen. This is a portfolio project.
 "StockTrack" is a working name (the user chose to keep it, with the blue theme and $ currency).
 
+## Live deployment
+- Site: https://stocktrack-orcin.vercel.app (Vercel team "blastquest", project "stocktrack", Hobby plan)
+- Code: https://github.com/MeesumRizv/stocktrack (public). Every push to `main` redeploys production.
+- Database: Neon, added via Vercel Storage → Neon (Marketplace). It injects DATABASE_URL plus PG*/POSTGRES_* vars
+  for Production and Preview. (A Vercel *Blob* store was created by mistake first; Blob is file storage, not a database.)
+- Production secrets: CAMERA_API_KEY, CRON_SECRET, DEMO_TIMEZONE=America/Edmonton (local copy in `.env.vercel`, gitignored).
+- Env vars after the import screen: in the newer Vercel UI they're under Settings → Environments → Production.
+- After changing env vars, redeploy (push a commit or use Redeploy). Check with `/api/health`: it reports
+  `driver`, which variable it used, and on failure the problem plus database variable *names*.
+- Commits use the GitHub no-reply email (127877529+MeesumRizv@users.noreply.github.com), set in the repo's git config.
+
 ## Vision (not all built yet)
 - **Counter camera (AI):** sees items sold or wasted at the counter and logs `sold` / `wasted` events.
 - **Kitchen camera (AI):** sees production (e.g. a batch of coleslaw being made) and logs `produced` events.
@@ -108,8 +119,8 @@ Bash sandbox ("binding to a port: Operation not permitted"). Run them unsandboxe
 - Order lists always show cents so the columns line up.
 
 ## Open issues / next steps
-- Deploy: the code is on GitHub (MeesumRizv/stocktrack). Still to do: the Vercel project with a Neon database
-  (DEPLOY.md).
+- CAMERA_API_KEY in Vercel doesn't match `.env.vercel` (pasted with extra characters): re-paste it so cameras and
+  the simulator can post to the live site.
 - User accounts and per-store data (multi-store); rate limiting on the public endpoints
 - Real camera status (online/offline heartbeats) and per-camera API keys
 - No automated tests yet: add API tests (repo functions against an in-memory PGlite)

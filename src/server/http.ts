@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { tzOffsetFor } from "@/lib/dates";
 
 /** An error with an HTTP status and a message that's safe to show the user. */
 export class HttpError extends Error {
@@ -55,9 +56,20 @@ export function bearerToken(req: Request): string | null {
   return req.headers.get("x-api-key");
 }
 
-/** Viewer's UTC offset from `?tz=` (minutes, as from `Date#getTimezoneOffset`). */
+/** Viewer's UTC offset from `?tz=` (minutes, as from `Date#getTimezoneOffset`), else the store's default. */
 export function tzFromUrl(req: Request): number {
   const raw = new URL(req.url).searchParams.get("tz");
   const n = raw === null ? NaN : Number(raw);
-  return Number.isInteger(n) && Math.abs(n) <= 14 * 60 ? n : 0;
+  return Number.isInteger(n) && Math.abs(n) <= 14 * 60 ? n : defaultTz();
+}
+
+/** The store's UTC offset from DEMO_TIMEZONE (e.g. "America/Edmonton"), or 0 (UTC) if unset or invalid. */
+export function defaultTz(now: Date = new Date()): number {
+  const zone = process.env.DEMO_TIMEZONE;
+  if (!zone) return 0;
+  try {
+    return tzOffsetFor(zone, now);
+  } catch {
+    return 0;
+  }
 }
