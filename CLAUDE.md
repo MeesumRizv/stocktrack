@@ -11,6 +11,10 @@ Stock tracking and reordering for a fast-food kitchen. This is a portfolio proje
 - Database: Neon, added via Vercel Storage → Neon (Marketplace). It injects DATABASE_URL plus PG*/POSTGRES_* vars
   for Production and Preview. (A Vercel *Blob* store was created by mistake first; Blob is file storage, not a database.)
 - Production secrets: CAMERA_API_KEY, CRON_SECRET, DEMO_TIMEZONE=America/Edmonton (local copy in `.env.vercel`, gitignored).
+  CAMERA_API_KEY matches `.env.vercel` (verified 2026-12-06). CRON_SECRET in Vercel differs from the file, which is
+  fine: Vercel Cron sends its own stored value.
+- Feed the live demo: `set -a; . ./.env.vercel; set +a; npm run simulate -- --url=https://stocktrack-orcin.vercel.app`
+  (in Claude Code run it unsandboxed: Node's fetch ignores the sandbox proxy).
 - Env vars after the import screen: in the newer Vercel UI they're under Settings → Environments → Production.
 - After changing env vars, redeploy (push a commit or use Redeploy). Check with `/api/health`: it reports
   `driver`, which variable it used, and on failure the problem plus database variable *names*.
@@ -119,8 +123,6 @@ Bash sandbox ("binding to a port: Operation not permitted"). Run them unsandboxe
 - Order lists always show cents so the columns line up.
 
 ## Open issues / next steps
-- CAMERA_API_KEY in Vercel doesn't match `.env.vercel` (pasted with extra characters): re-paste it so cameras and
-  the simulator can post to the live site.
 - User accounts and per-store data (multi-store); rate limiting on the public endpoints
 - Real camera status (online/offline heartbeats) and per-camera API keys
 - No automated tests yet: add API tests (repo functions against an in-memory PGlite)
