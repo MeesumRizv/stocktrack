@@ -8,6 +8,7 @@ import * as schema from "./schema";
  * Database connection.
  *
  * - `DATABASE_URL` set (production, e.g. Neon or Supabase): connects with node-postgres.
+ *   `POSTGRES_URL` is accepted too, since some Vercel storage integrations only set that.
  * - Not set (local development): runs PGlite, a real Postgres compiled to WebAssembly,
  *   storing data in `.data/pglite` (or PGLITE_DATA_DIR). No install or account needed.
  *
@@ -17,10 +18,15 @@ import * as schema from "./schema";
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
+/** The hosted Postgres connection string, if one is configured. */
+export function databaseUrl(): string | undefined {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL || undefined;
+}
+
 const MIGRATIONS = path.join(process.cwd(), "drizzle");
 
 async function connect(): Promise<Db> {
-  const url = process.env.DATABASE_URL;
+  const url = databaseUrl();
 
   if (url) {
     const { Pool } = await import("pg");
