@@ -5,7 +5,7 @@ import type { AppState, CameraResult, EventResult, NewItemResult } from "@/lib/a
 import { signedQuantity } from "@/lib/inventory";
 import { STORE_NAME } from "@/lib/mock-data";
 import type { EventSource, EventType, Item, StockEvent } from "@/lib/types";
-import { databaseUrl, getDb, schema, type Db } from "./db";
+import { databaseUrlVar, getDb, schema, type Db } from "./db";
 import { HttpError } from "./http";
 import { buildDemoData } from "./seed";
 import { CAMERA_EVENT_TYPES, type CameraBody } from "./validation";
@@ -302,8 +302,9 @@ export async function setStoreName(storeName: string): Promise<string> {
 }
 
 /** Cheap check that the database answers. */
-export async function ping(): Promise<{ ok: true; driver: "postgres" | "pglite" }> {
+export async function ping(): Promise<{ ok: true; driver: "postgres" | "pglite"; via?: string }> {
   const db = await getDb();
   await db.execute(sql`select 1`);
-  return { ok: true, driver: databaseUrl() ? "postgres" : "pglite" };
+  const via = databaseUrlVar();
+  return via ? { ok: true, driver: "postgres", via } : { ok: true, driver: "pglite" };
 }

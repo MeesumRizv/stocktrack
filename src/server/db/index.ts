@@ -18,9 +18,37 @@ import * as schema from "./schema";
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
+/**
+ * Name of the env var holding the hosted Postgres connection string, if any.
+ * DATABASE_URL first, then POSTGRES_URL, then any `<PREFIX>_DATABASE_URL` / `<PREFIX>_POSTGRES_URL`
+ * / `<PREFIX>_URL` holding a postgres:// URL (Vercel's storage dialog can add a custom prefix).
+ * Direct (unpooled) connections are skipped: serverless functions should use the pooler.
+ */
+export function databaseUrlVar(): string | undefined {
+  for (const name of ["DATABASE_URL", "POSTGRES_URL"]) if (process.env[name]) return name;
+  return Object.keys(process.env)
+    .filter((name) => /_URL$/.test(name) && !/UNPOOLED|NON_POOLING|DIRECT/.test(name))
+    .filter((name) => /^postgres(ql)?:\/\//.test(process.env[name] ?? ""))
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))[0];
+}
+
+function rank(name: string): number {
+  if (name.endsWith("_DATABASE_URL")) return 0;
+  if (name.endsWith("_POSTGRES_URL")) return 1;
+  return 2;
+}
+
 /** The hosted Postgres connection string, if one is configured. */
 export function databaseUrl(): string | undefined {
-  return process.env.DATABASE_URL || process.env.POSTGRES_URL || undefined;
+  const name = databaseUrlVar();
+  return name ? process.env[name] : undefined;
+}
+
+/** Names (never values) of env vars that look database-related, for diagnosing setup problems. */
+export function databaseEnvNames(): string[] {
+  return Object.keys(process.env)
+    .filter((name) => /DATABASE|POSTGRES|^PG|NEON|STORAGE/.test(name))
+    .sort();
 }
 
 const MIGRATIONS = path.join(process.cwd(), "drizzle");

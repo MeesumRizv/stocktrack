@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { databaseEnvNames } from "@/server/db";
 import { ping } from "@/server/repo";
 
 /**
@@ -12,7 +13,8 @@ export async function GET() {
     return Response.json(await ping());
   } catch (err) {
     console.error("[health]", err);
-    return Response.json({ ok: false, problem: diagnose(err) }, { status: 503 });
+    // Variable names only (never values) so a missing or misnamed connection string is easy to spot.
+    return Response.json({ ok: false, problem: diagnose(err), databaseEnvVars: databaseEnvNames() }, { status: 503 });
   }
 }
 
