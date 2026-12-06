@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Light and dark are each chosen values (not an automatic flip).
+ * Components use the Tailwind names below (bg-surface, text-ink, border-line...).
+ */
+:root {
+  color-scheme: light;
+  --page: #f6f6f3;
+  --surface: #fcfcfb;
+  --surface-2: #f0efec;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #7a7873;
+  --line: rgba(11, 11, 11, 0.1);
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+
+  --accent: #2a78d6;
+  --accent-ink: #ffffff;
+  --accent-soft: #cde2fb;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+
+  /* Status colours: always paired with an icon + label, never colour alone. */
+  --good: #0ca30c;
+  --good-ink: #006300;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --critical-ink: #b42828;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --surface-2: #242422;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #8f8d86;
+    --line: rgba(255, 255, 255, 0.1);
+    --grid: #2c2c2a;
+    --axis: #383835;
+
+    --accent: #3987e5;
+    --accent-ink: #ffffff;
+    --accent-soft: #1c3a5f;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+
+    --good-ink: #2ec02e;
+    --critical-ink: #ef7373;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --color-critical-ink: var(--critical-ink);
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast {
+  animation: toast-in 180ms ease-out;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-skeleton {
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-toast,
+  .animate-skeleton {
+    animation: none;
+  }
+}
+
+/* ---------- Printing (supplier order list) ---------- */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body > *:not(.print-sheet) {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .print-sheet {
+    display: block;
+    font: 12pt/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #000;
+  }
+  .print-sheet h1 {
+    font-size: 20pt;
+    font-weight: 600;
+    margin: 0;
+  }
+  .print-sheet .meta {
+    color: #555;
+    margin: 2pt 0 16pt;
+  }
+  .print-sheet h2 {
+    font-size: 13pt;
+    font-weight: 600;
+    margin: 14pt 0 4pt;
+  }
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .print-sheet th:nth-child(2),
+  .print-sheet th:nth-child(3) {
+    width: 22%;
+  }
+  .print-sheet th,
+  .print-sheet td {
+    text-align: left;
+    padding: 4pt 0;
+    border-bottom: 0.5pt solid #ccc;
+  }
+  .print-sheet th {
+    font-size: 9pt;
+    color: #555;
+    font-weight: 500;
+  }
+  .print-sheet .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .print-sheet .subtotal td {
+    font-weight: 600;
+    border-bottom: none;
+  }
+  .print-sheet .total {
+    margin-top: 14pt;
+    font-size: 14pt;
+    font-weight: 600;
+    text-align: right;
+  }
+  .print-sheet section {
+    break-inside: avoid;
+  }
+}
